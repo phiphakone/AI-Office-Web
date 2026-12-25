@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ออฟฟิศทีม AI</title>
-<meta name="claude:search" content="A virtual office where each floating island is an AI team. The person types an order to the secretary, who sends it to the right island: study, video clips or language. Clicking an island talks to that team directly, and new teams can be added. Illustrated floating islands with Chinese pavilions in misty mountains, beside a chat panel. Also known as an AI agent team, virtual office or AI assistant hub. Thai interface.">
+<meta name="claude:search" content="A virtual office where each floating island is an AI team. The person types an order to the secretary, who sends it to the right island: study, video clips or language. Clicking an island talks to that team directly, and new teams can be added. Illustrated floating islands with Chinese pavilions in misty mountains, beside a chat panel. Also known as an AI agent team, virtual office or AI assistant hub. Interface in Thai, Lao or Vietnamese.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Charm:wght@700&family=Noto+Sans+Lao:wght@400;700&family=Sarabun:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light;--ground:#e4f0f3;--ink:#1f3d47;--soft:#4f6870;--paper:#fff;--line:#d3e2e5;--tint:#ecf5f6;--sun:#ffd873;--lac:#b23f3d;--red:#a32018}
@@ -28,6 +28,11 @@ button.main{background:var(--lac);border-color:var(--lac);color:#fff;font-weight
 #stage h1,#stage p{padding-inline:clamp(16px,3vw,40px)}
 h1{margin:0;font-size:clamp(28px,4vw,54px);line-height:1.15;font-weight:700}
 #stage p{margin:0}
+#stage header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-right:clamp(16px,3vw,40px)}
+#langs{display:flex;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--paper)}
+#langs button{border:0;border-radius:0;padding:4px 13px;font-family:Sarabun,"Noto Sans Lao",sans-serif}
+#langs button[aria-pressed=true]{background:var(--ink);color:#fff}
+#langs :focus-visible{outline-offset:-4px}
 #fit{flex:1;display:grid;place-items:center;container-type:size}
 #pic{position:relative;width:min(100cqw,177.7cqh);;aspect-ratio:1344/756}
 #pic svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;-webkit-mask:var(--fade);mask:var(--fade);--fade:linear-gradient(#0000,#000 9%,#000 91%,#0000)}
@@ -45,14 +50,14 @@ h1{margin:0;font-size:clamp(28px,4vw,54px);line-height:1.15;font-weight:700}
 @media(min-width:1100px){.tag .long{display:inline}}
 @media(max-width:899px){
  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
- #stage{padding:8px 0 0;gap:4px}#stage p{display:none}h1{font-size:27px}
+ #stage{padding:8px 0 0;gap:4px}#stage p{display:none}h1{font-size:25px}#stage header{flex-wrap:nowrap}#langs{flex:none}#langs button{padding:2px 9px;min-height:38px;font-size:15px}
  #fit{container-type:normal;flex:none}#pic{width:min(100%,70vh)}#pic svg{--fade:linear-gradient(90deg,#0000,#000 7%,#000 93%,#0000)}
 }
 </style>
 <div id="app">
 <section id="stage" aria-label="ออฟฟิศ">
-  <h1>ออฟฟิศทีม AI</h1>
-  <p>สั่งงานเลขาได้เลย หรือกดที่เกาะเพื่อคุยกับทีมนั้นโดยตรง</p>
+  <header><h1 data-t>ออฟฟิศทีม AI</h1><div id="langs" role="group" aria-label="ภาษา / ພາສາ / Ngôn ngữ"></div></header>
+  <p data-t>สั่งงานเลขาได้เลย หรือกดที่เกาะเพื่อคุยกับทีมนั้นโดยตรง</p>
   <div id="fit"><div id="pic"></div></div>
 </section>
 <style>
@@ -123,6 +128,119 @@ dialog ul{margin:0;padding-left:1.2em}
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
 <script>
 {
+/* ---------- ภาษาหน้าจอ: ไทย → [ลาว, เวียดนาม] ---------- */
+const WORDS={
+ "ออฟฟิศทีม AI":["ຫ້ອງການທີມ AI", "Văn phòng AI"],
+ "สั่งงานเลขาได้เลย หรือกดที่เกาะเพื่อคุยกับทีมนั้นโดยตรง":["ສັ່ງວຽກເລຂາໄດ້ເລີຍ ຫຼື ກົດທີ່ເກາະເພື່ອລົມກັບທີມນັ້ນໂດຍກົງ", "Giao việc cho thư ký, hoặc bấm vào đảo để nói chuyện trực tiếp với đội đó"],
+ "พิมพ์สั่งงานที่นี่":["ພິມສັ່ງວຽກຢູ່ນີ້", "Nhập việc cần giao ở đây"],
+ "พิมพ์สั่งงาน":["ພິມສັ່ງວຽກ", "Nhập việc cần giao"],
+ "ส่ง":["ສົ່ງ", "Gửi"],
+ "หยุด":["ຢຸດ", "Dừng"],
+ "ทีม":["ທີມ", "Đội "],
+ "เรียน":["ຮຽນ", "Học"],
+ "คลิป":["ຄລິບ", "Clip"],
+ "ภาษา":["ພາສາ", "Ngôn ngữ"],
+ "หัวหน้า":["ຫົວໜ້າ", "Sếp"],
+ "เลขา":["ເລຂາ", "Thư ký"],
+ "ทีมใหม่":["ທີມໃໝ່", "Đội mới"],
+ "ทีมเรียน":["ທີມຮຽນ", "Đội Học"],
+ "ทีมคลิป":["ທີມຄລິບ", "Đội Clip"],
+ "ทีมภาษา":["ທີມພາສາ", "Đội Ngôn ngữ"],
+ "เรียนให้เข้าใจ และช่วยทำการบ้าน":["ຮຽນໃຫ້ເຂົ້າໃຈ ແລະ ຊ່ວຍເຮັດວຽກບ້ານ", "Học cho hiểu và hỗ trợ làm bài tập"],
+ "คลิป Facebook, YouTube, TikTok (ตั้งไว้ชั่วคราว)":["ຄລິບ Facebook, YouTube, TikTok (ຕັ້ງໄວ້ຊົ່ວຄາວ)", "Clip Facebook, YouTube, TikTok (tạm thời)"],
+ "แปลเวียดนาม–ลาว และตรวจภาษาที่คุณเขียน":["ແປຫວຽດນາມ–ລາວ ແລະ ກວດພາສາທີ່ເຈົ້າຂຽນ", "Dịch Việt–Lào và kiểm tra câu bạn viết"],
+ "รับงานแล้วส่งให้ทีมที่ถูกต้อง":["ຮັບວຽກແລ້ວສົ່ງໃຫ້ທີມທີ່ຖືກຕ້ອງ", "Nhận việc rồi chuyển cho đúng đội"],
+ "ครูสอน":["ຄູສອນ", "Giáo viên"],
+ "คนออกข้อสอบ":["ຄົນອອກຫົວບົດສອບເສັງ", "Người ra đề"],
+ "คนสรุป":["ຄົນສະຫຼຸບ", "Người tóm tắt"],
+ "คนช่วยทำรายงาน":["ຄົນຊ່ວຍເຮັດບົດລາຍງານ", "Người hỗ trợ báo cáo"],
+ "คนคิดไอเดีย":["ຄົນຄິດໄອເດຍ", "Người lên ý tưởng"],
+ "คนเขียนบท":["ຄົນຂຽນບົດ", "Người viết kịch bản"],
+ "คนแปล":["ຄົນແປ", "Người dịch"],
+ "คนตรวจ":["ຄົນກວດ", "Người kiểm tra"],
+ "กำลังสอน":["ກຳລັງສອນ", "Đang dạy"],
+ "กำลังออกข้อสอบ":["ກຳລັງອອກຫົວບົດ", "Đang ra đề"],
+ "กำลังสรุป":["ກຳລັງສະຫຼຸບ", "Đang tóm tắt"],
+ "กำลังทำรายงาน":["ກຳລັງເຮັດບົດລາຍງານ", "Đang làm báo cáo"],
+ "กำลังคิดไอเดีย":["ກຳລັງຄິດໄອເດຍ", "Đang nghĩ ý tưởng"],
+ "กำลังเขียนบท":["ກຳລັງຂຽນບົດ", "Đang viết kịch bản"],
+ "กำลังแปล":["ກຳລັງແປ", "Đang dịch"],
+ "กำลังตรวจภาษา":["ກຳລັງກວດພາສາ", "Đang kiểm tra"],
+ "กำลังอ่านงาน":["ກຳລັງອ່ານວຽກ", "Đang đọc việc"],
+ "กำลังทำงาน":["ກຳລັງເຮັດວຽກ", "Đang làm việc"],
+ "สอนเรื่อง Kruskal ให้หน่อย แล้วออกข้อสอบด้วย":["ສອນເລື່ອງ Kruskal ໃຫ້ແດ່ ແລ້ວອອກຫົວບົດສອບເສັງນຳ", "Dạy tôi về thuật toán Kruskal rồi ra vài câu hỏi luyện tập"],
+ "ช่วยตรวจภาษาเวียดนาม: Em xin gửi bài tập cho thầy ạ":["ຊ່ວຍກວດພາສາຫວຽດນາມ: Em xin gửi bài tập cho thầy ạ", "Kiểm tra giúp câu này: Em xin gửi bài tập cho thầy ạ"],
+ "ขอไอเดียคลิปสั้น 5 เรื่อง":["ຂໍໄອເດຍຄລິບສັ້ນ 5 ເລື່ອງ", "Cho tôi 5 ý tưởng clip ngắn"],
+ "สอนเรื่อง ให้หน่อย":["ສອນໃຫ້ແດ່ ເລື່ອງ ", "Dạy tôi về "],
+ "สรุปเนื้อหานี้เป็นแนวข้อสอบ: ":["ສະຫຼຸບເນື້ອໃນນີ້ເປັນແນວສອບເສັງ: ", "Tóm tắt nội dung này thành đề cương ôn thi: "],
+ "ช่วยวางโครงรายงานเรื่อง ":["ຊ່ວຍວາງໂຄງບົດລາຍງານເລື່ອງ ", "Lập dàn ý báo cáo về "],
+ "เขียนบทคลิป 30 วินาที เรื่อง ":["ຂຽນບົດຄລິບ 30 ວິນາທີ ເລື່ອງ ", "Viết kịch bản clip 30 giây về "],
+ "แปลเป็นภาษาลาว: ":["ແປເປັນພາສາລາວ: ", "Dịch sang tiếng Lào: "],
+ "แปลเป็นภาษาเวียดนาม: ":["ແປເປັນພາສາຫວຽດນາມ: ", "Dịch sang tiếng Việt: "],
+ "ตรวจภาษาที่ผมเขียน: ":["ກວດພາສາທີ່ຂ້ອຍຂຽນ: ", "Kiểm tra câu tôi viết: "],
+ "ตั้งค่า":["ຕັ້ງຄ່າ", "Cài đặt"],
+ "งานเก่า":["ວຽກເກົ່າ", "Việc cũ"],
+ "งานใหม่":["ວຽກໃໝ່", "Việc mới"],
+ "ให้เลขาเลือก":["ໃຫ້ເລຂາເລືອກ", "Để thư ký chọn"],
+ "‹ เลขา":["‹ ເລຂາ", "‹ Thư ký"],
+ "ลองอีกครั้ง":["ລອງອີກຄັ້ງ", "Thử lại"],
+ "ก๊อปปี้":["ກັອບປີ້", "Sao chép"],
+ "ก๊อปแล้ว":["ກັອບປີ້ແລ້ວ", "Đã sao chép"],
+ "ก๊อปไม่ได้":["ກັອບປີ້ບໍ່ໄດ້", "Không sao chép được"],
+ "แหล่งข้อมูล: ":["ແຫຼ່ງຂໍ້ມູນ: ", "Nguồn: "],
+ "สวัสดีครับหัวหน้า วันนี้ให้ช่วยอะไรดี?":["ສະບາຍດີຫົວໜ້າ ມື້ນີ້ໃຫ້ຊ່ວຍຫຍັງດີ?", "Chào sếp, hôm nay cần giúp gì ạ?"],
+ "พร้อมทำงานแล้ว":["ພ້ອມເຮັດວຽກແລ້ວ", "đã sẵn sàng"],
+ "ลองกดตัวอย่าง แล้วแก้ก่อนส่งได้":["ລອງກົດຕົວຢ່າງ ແລ້ວແກ້ກ່ອນສົ່ງໄດ້", "Bấm thử một ví dụ, có thể sửa trước khi gửi"],
+ "ส่งงานให้แล้วครับ":["ສົ່ງວຽກໃຫ້ແລ້ວ", "Đã chuyển việc rồi ạ"],
+ "ขอรายละเอียดเพิ่มอีกนิดครับ":["ຂໍລາຍລະອຽດເພີ່ມອີກໜ້ອຍໜຶ່ງ", "Cho em xin thêm chi tiết ạ"],
+ "คำตอบยาวเกินไปจึงถูกตัด พิมพ์ว่า \"ต่อ\" เพื่อให้ทำต่อ":["ຄຳຕອບຍາວເກີນໄປຈຶ່ງຖືກຕັດ ພິມວ່າ \"ຕໍ່\" ເພື່ອໃຫ້ເຮັດຕໍ່", "Câu trả lời quá dài nên bị cắt. Nhập \"tiếp\" để làm tiếp"],
+ "หยุดแล้ว":["ຢຸດແລ້ວ", "Đã dừng"],
+ "หยุดงานแล้วครับ":["ຢຸດວຽກແລ້ວ", "Đã dừng việc ạ"],
+ "งานหยุดกลางทาง":["ວຽກຢຸດກາງທາງ", "Việc bị dừng giữa chừng"],
+ "เว็บยังไม่ได้รับอนุญาตให้ใช้ Claude กดลองอีกครั้ง แล้วกดอนุญาต":["ເວັບຍັງບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ໃຊ້ Claude ກົດລອງອີກຄັ້ງ ແລ້ວກົດອະນຸຍາດ", "Trang chưa được phép dùng Claude. Bấm Thử lại rồi chọn cho phép"],
+ "ตอนนี้ใช้โควตา Claude เต็มแล้ว รอสักพักแล้วลองใหม่":["ຕອນນີ້ໃຊ້ໂຄວຕາ Claude ເຕັມແລ້ວ ລໍຖ້າຈັກໜ້ອຍແລ້ວລອງໃໝ່", "Đã hết hạn mức Claude. Chờ một lúc rồi thử lại"],
+ "ต่อกับ Claude ไม่ได้ ให้เปิดเว็บนี้ในแอป Claude หรือ claude.ai ที่ล็อกอินแล้ว":["ຕໍ່ກັບ Claude ບໍ່ໄດ້ ໃຫ້ເປີດເວັບນີ້ໃນແອັບ Claude ຫຼື claude.ai ທີ່ລັອກອິນແລ້ວ", "Không kết nối được với Claude. Hãy mở trang này trong ứng dụng Claude hoặc claude.ai đã đăng nhập"],
+ "งานนี้ทำไม่สำเร็จ ลองอีกครั้งได้ครับ":["ວຽກນີ້ເຮັດບໍ່ສຳເລັດ ລອງອີກຄັ້ງໄດ້", "Việc này chưa làm được, hãy thử lại"],
+ "บันทึกไม่สำเร็จ งานล่าสุดอาจหายเมื่อปิดหน้า":["ບັນທຶກບໍ່ສຳເລັດ ວຽກຫຼ້າສຸດອາດຫາຍເມື່ອປິດໜ້າ", "Lưu không thành công, việc mới nhất có thể mất khi đóng trang"],
+ "ลบไม่สำเร็จ ลองอีกครั้ง":["ລຶບບໍ່ສຳເລັດ ລອງອີກຄັ້ງ", "Xóa không thành công, hãy thử lại"],
+ "บันทึกงานแล้ว":["ບັນທຶກວຽກແລ້ວ", "Đã lưu việc"],
+ "กำลังโหลดงานเก่า…":["ກຳລັງໂຫຼດວຽກເກົ່າ…", "Đang tải việc cũ…"],
+ "ตอนนี้บันทึกงานไม่ได้ งานจะหายเมื่อปิดหน้า":["ຕອນນີ້ບັນທຶກວຽກບໍ່ໄດ້ ວຽກຈະຫາຍເມື່ອປິດໜ້າ", "Hiện không lưu được, việc sẽ mất khi đóng trang"],
+ "โหลดงานเก่าไม่ได้ ลองเปิดหน้าใหม่":["ໂຫຼດວຽກເກົ່າບໍ່ໄດ້ ລອງເປີດໜ້າໃໝ່", "Không tải được việc cũ, hãy mở lại trang"],
+ "กดอีกครั้งเพื่อลบ":["ກົດອີກຄັ້ງເພື່ອລຶບ", "Bấm lần nữa để xóa"],
+ "ลบ":["ລຶບ", "Xóa"],
+ "ค้นหางานเก่า":["ຄົ້ນຫາວຽກເກົ່າ", "Tìm việc cũ"],
+ "กำลังโหลด…":["ກຳລັງໂຫຼດ…", "Đang tải…"],
+ "ไม่พบงานนี้":["ບໍ່ພົບວຽກນີ້", "Không tìm thấy"],
+ "ยังไม่มีงานเก่า เมื่อสั่งงานแล้วจะเก็บไว้ที่นี่":["ຍັງບໍ່ມີວຽກເກົ່າ ເມື່ອສັ່ງວຽກແລ້ວຈະເກັບໄວ້ຢູ່ນີ້", "Chưa có việc cũ. Việc đã giao sẽ được lưu ở đây"],
+ "โต๊ะหัวหน้า: งานเก่า":["ໂຕະຫົວໜ້າ: ວຽກເກົ່າ", "Bàn của sếp: việc cũ"],
+ "ปิด":["ປິດ", "Đóng"],
+ "ทีมที่คุณเพิ่ม":["ທີມທີ່ເຈົ້າເພີ່ມ", "Đội bạn đã thêm"],
+ "เพิ่มทีมใหม่":["ເພີ່ມທີມໃໝ່", "Thêm đội mới"],
+ "ชื่อตำแหน่ง เช่น คนทำบัญชี":["ຊື່ຕຳແໜ່ງ ເຊັ່ນ ຄົນເຮັດບັນຊີ", "Tên vị trí, ví dụ: Kế toán"],
+ "ชื่อตำแหน่ง":["ຊື່ຕຳແໜ່ງ", "Tên vị trí"],
+ "เอาตำแหน่งนี้ออก":["ເອົາຕຳແໜ່ງນີ້ອອກ", "Bỏ vị trí này"],
+ "หน้าที่ เช่น จดรายรับรายจ่ายเป็นตาราง":["ໜ້າທີ່ ເຊັ່ນ ຈົດລາຍຮັບລາຍຈ່າຍເປັນຕາຕະລາງ", "Nhiệm vụ, ví dụ: ghi thu chi thành bảng"],
+ "หน้าที่ของตำแหน่ง":["ໜ້າທີ່ຂອງຕຳແໜ່ງ", "Nhiệm vụ của vị trí"],
+ "+ เพิ่มตำแหน่ง":["+ ເພີ່ມຕຳແໜ່ງ", "+ Thêm vị trí"],
+ "ใส่ชื่อทีม ชื่อตำแหน่ง และหน้าที่ให้ครบก่อนครับ":["ໃສ່ຊື່ທີມ ຊື່ຕຳແໜ່ງ ແລະ ໜ້າທີ່ໃຫ້ຄົບກ່ອນ", "Hãy nhập đủ tên đội, tên vị trí và nhiệm vụ"],
+ "กำลังโหลดข้อมูลเดิม รอสักครู่แล้วกดอีกครั้ง":["ກຳລັງໂຫຼດຂໍ້ມູນເດີມ ລໍຖ້າຈັກໜ້ອຍແລ້ວກົດອີກຄັ້ງ", "Đang tải dữ liệu cũ, chờ chút rồi bấm lại"],
+ "บันทึกทีมแล้ว":["ບັນທຶກທີມແລ້ວ", "Đã lưu đội"],
+ "ทีมนี้ใช้ได้จนกว่าจะปิดหน้า":["ທີມນີ້ໃຊ້ໄດ້ຈົນກວ່າຈະປິດໜ້າ", "Đội này chỉ dùng được đến khi đóng trang"],
+ "ชื่อทีม":["ຊື່ທີມ", "Tên đội"],
+ "เช่น ทีมบัญชี":["ເຊັ່ນ ທີມບັນຊີ", "Ví dụ: Đội Kế toán"],
+ "ตำแหน่งในทีม":["ຕຳແໜ່ງໃນທີມ", "Vị trí trong đội"],
+ "บอกทีมนี้เพิ่ม (ไม่ใส่ก็ได้)":["ບອກທີມນີ້ເພີ່ມ (ບໍ່ໃສ່ກໍໄດ້)", "Dặn thêm đội này (không bắt buộc)"],
+ "เช่น ทำคลิปชีวิตนักศึกษา ยาวไม่เกิน 1 นาที":["ເຊັ່ນ ເຮັດຄລິບຊີວິດນັກສຶກສາ ຍາວບໍ່ເກີນ 1 ນາທີ", "Ví dụ: làm clip đời sống sinh viên, không quá 1 phút"],
+ "เช่น ใช้คำสุภาพสำหรับส่งอาจารย์":["ເຊັ່ນ ໃຊ້ຄຳສຸພາບສຳລັບສົ່ງອາຈານ", "Ví dụ: dùng lời lịch sự khi gửi thầy cô"],
+ "เช่น ตอบเป็นภาษาไทยเสมอ":["ເຊັ່ນ ຕອບເປັນພາສາລາວສະເໝີ", "Ví dụ: luôn trả lời bằng tiếng Việt"],
+ "บันทึก":["ບັນທຶກ", "Lưu"],
+ "ยกเลิก":["ຍົກເລີກ", "Hủy"]};
+const LANGS={th:['ไทย','ภาษาไทย','th-TH'],lo:['ລາວ','ภาษาลาว','lo-LA'],vi:['Việt','ภาษาเวียดนาม','vi-VN']};
+let lang='th';try{const v=localStorage.getItem('office-lang');if(LANGS[v])lang=v}catch{}
+const L=t=>lang==='th'?t:WORDS[t]?.[lang==='lo'?0:1]??t;
+const raw=t=>document.createTextNode(t); // ข้อความของผู้ใช้ ไม่ต้องแปล
+
 /* ---------- ทีมและกฎของแต่ละตำแหน่ง (แก้ข้อความตรงนี้เพื่อเปลี่ยนนิสัยทีม) ---------- */
 const KRUSKAL='ถ้าเป็นโจทย์ Kruskal ให้ทำแบบนี้: ตารางเรียงเส้นเชื่อมจากน้อยไปมาก (Điểm đầu | Điểm cuối | Trọng số) → เพิ่มทีละเส้นถ้าไม่เกิดวงจร และบอกเส้นที่ไม่ใช้ → หยุดเมื่อครบ n−1 เส้น → วาดต้นไม้ผลลัพธ์แบบตัวอักษร และบอกน้ำหนักรวม';
 const TEAMS=[
@@ -147,7 +265,7 @@ const HELLO={
  study:['สอนเรื่อง ให้หน่อย','สรุปเนื้อหานี้เป็นแนวข้อสอบ: ','ช่วยวางโครงรายงานเรื่อง '],
  clip:['ขอไอเดียคลิปสั้น 5 เรื่อง','เขียนบทคลิป 30 วินาที เรื่อง '],
  lang:['แปลเป็นภาษาลาว: ','แปลเป็นภาษาเวียดนาม: ','ตรวจภาษาที่ผมเขียน: ']};
-const BASE='คุณอยู่ในออฟฟิศเสมือน ผู้ใช้คือ "หัวหน้า" เป็นนักศึกษาลาวที่เรียนมหาวิทยาลัยในเวียดนาม พูดไทย ลาว และเวียดนาม\nกฎรวม: คุยเป็นภาษาที่หัวหน้าใช้พิมพ์สั่งล่าสุด ตอบสั้น เข้าใจง่าย เข้าเรื่องทันที ห้ามแต่งข้อมูล ถ้าไม่แน่ใจให้บอก ถ้าเห็นว่าหัวหน้าเข้าใจผิดให้บอกตรง ๆ อย่างสุภาพ ใช้ Markdown ได้ แต่ห้ามใช้ LaTeX ทำได้เฉพาะข้อความ ห้ามอ้างว่าสร้างหรือส่งไฟล์แล้ว';
+const BASE=()=>`หัวหน้าเลือกหน้าจอ${LANGS[lang][1]} ให้คุยและอธิบายเป็นภาษานี้ ยกเว้นหัวหน้าขอภาษาอื่น หรือตัวงานต้องเป็นภาษาอื่น เช่น คำแปลหรือข้อความที่ตรวจ\n`+'คุณอยู่ในออฟฟิศเสมือน ผู้ใช้คือ "หัวหน้า" เป็นนักศึกษาลาวที่เรียนมหาวิทยาลัยในเวียดนาม พูดไทย ลาว และเวียดนาม\nกฎรวม: ตอบสั้น เข้าใจง่าย เข้าเรื่องทันที ห้ามแต่งข้อมูล ถ้าไม่แน่ใจให้บอก ถ้าเห็นว่าหัวหน้าเข้าใจผิดให้บอกตรง ๆ อย่างสุภาพ ใช้ Markdown ได้ แต่ห้ามใช้ LaTeX ทำได้เฉพาะข้อความ ห้ามอ้างว่าสร้างหรือส่งไฟล์แล้ว';
 
 /* ---------- แผนที่ห้องบนรูป (พิกัดของรูป 1344×756) ---------- */
 const ROOMS=[
@@ -161,7 +279,7 @@ const px=x=>x/13.44+'%',py=y=>y/7.56+'%';
 
 /* ---------- ตัวช่วย ---------- */
 const $=i=>document.getElementById(i);
-const h=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a){if(x in e&&x!=='list')e[x]=a[x];else e.setAttribute(x,a[x])}e.append(...k.flat().filter(v=>v!=null&&v!==false));return e};
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a){const v=x==='placeholder'||x==='aria-label'?L(a[x]):a[x];if(x in e&&x!=='list')e[x]=v;else e.setAttribute(x,v)}e.append(...k.flat().filter(v=>v!=null&&v!==false).map(v=>typeof v==='string'?L(v):v));return e};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const items=new Map();               // ทุกอย่างที่บันทึกไว้: ทีมใหม่ โน้ตทีม งานเก่า
 const kind=k=>[...items.values()].filter(x=>x.kind===k);
@@ -190,7 +308,7 @@ function drawRooms(){
  pic.classList.toggle('busy',!!work);
  const pts=id=>ROOMS.find(x=>x.id===id).p;$('lit').setAttribute('points',pts(work?work.room:cur));$('halo').setAttribute('points',pts(work?work.room:cur));
  for(const b of pic.querySelectorAll('.tag')){const r=ROOMS.find(x=>x.id===b.dataset.r);b.classList.toggle('on',r.id===cur);
-  b.replaceChildren(...(TEAMS.some(t=>t.id===r.id)?[h('span',{className:'long'},'ทีม')]:[]),r.id==='new'?(n?`ทีมใหม่ ${n}`:'+ ทีมใหม่'):r.tag)}
+  b.replaceChildren(...(TEAMS.some(t=>t.id===r.id)?[h('span',{className:'long'},'ทีม')]:[]),r.id==='new'?(n?L('ทีมใหม่')+' '+n:'+ '+L('ทีมใหม่')):L(r.tag))}
  pic.querySelector('.bub')?.remove();
  if(work){const at=work.role.at||[1145,560],b=h('div',{className:'bub'},work.role.doing||'กำลังทำงาน');b.style.left=px(at[0]);b.style.top=py(at[1]-26);pic.append(b)}
 }
@@ -205,7 +323,7 @@ function drawTop(){
  if(S.team!=='sec'&&!t){S.team='sec';S.pick='';return drawTop()}
  const r=t?t.roles[0]:SEC;
  $('top').replaceChildren(avatar(r,t?.name),
-  h('h2',{},t?t.name:'เลขา',h('small',{},t?(t.about||t.roles.map(x=>x.name).join(', ')):'รับงานแล้วส่งให้ทีมที่ถูกต้อง')),
+  h('h2',{},t?t.name:'เลขา',h('small',{},t?(t.about||t.roles.map(x=>L(x.name)).join(', ')):'รับงานแล้วส่งให้ทีมที่ถูกต้อง')),
   ...(t?[h('button',{type:'button',onclick:()=>openTeam(t.id)},'ตั้งค่า')]:[]),
   h('button',{type:'button',onclick:openHistory},'งานเก่า'),
   h('button',{type:'button',disabled:!!ctrl,onclick:newChat},'งานใหม่'));
@@ -217,11 +335,11 @@ function drawTop(){
 }
 const enter2=id=>{S.team=id;S.pick='';draw()};
 function msgEl(m){
- if(m.who==='me')return h('div',{className:'msg me'},m.text);
+ if(m.who==='me')return h('div',{className:'msg me'},raw(m.text));
  const r=role(m.who),body=h('div',{className:'body'});
  if(m.err)body.append(h('div',{className:'err'},m.text,h('br'),h('button',{type:'button',onclick:retry},'ลองอีกครั้ง')));
- else if(m.text)md(body,m.text);else body.append(h('span',{className:'note'},(r?.doing||'กำลังทำงาน')+'…'));
- const copy=h('button',{type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(m.text);copy.textContent='ก๊อปแล้ว'}catch{copy.textContent='ก๊อปไม่ได้'}setTimeout(()=>copy.textContent='ก๊อปปี้',1500)}},'ก๊อปปี้');
+ else if(m.text)md(body,m.text);else body.append(h('span',{className:'note'},L(r?.doing||'กำลังทำงาน')+'…'));
+ const copy=h('button',{type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(m.text);copy.textContent=L('ก๊อปแล้ว')}catch{copy.textContent=L('ก๊อปไม่ได้')}setTimeout(()=>copy.textContent=L('ก๊อปปี้'),1500)}},'ก๊อปปี้');
  const src=(m.src||[]).filter(s=>/^https?:\/\//.test(s.url));
  return h('div',{className:'msg'},avatar(r,m.name),h('div',{},
   h('div',{className:'who'},m.name,m.done&&!m.err&&m.text&&m.who!=='sec'&&copy),body,
@@ -231,14 +349,14 @@ function msgEl(m){
 function drawLog(){
  const l=$('log'),ms=S.chat.msgs;
  if(!ms.length){const ex=HELLO[S.team]||[];
-  l.replaceChildren(h('div',{id:'hello'},h('p',{},S.team==='sec'?'สวัสดีครับหัวหน้า วันนี้ให้ช่วยอะไรดี?':team(S.team).name+' พร้อมทำงานแล้ว'),
+  l.replaceChildren(h('div',{id:'hello'},h('p',{},S.team==='sec'?'สวัสดีครับหัวหน้า วันนี้ให้ช่วยอะไรดี?':L(team(S.team).name)+' '+L('พร้อมทำงานแล้ว')),
    ex.length>0&&h('span',{className:'note'},'ลองกดตัวอย่าง แล้วแก้ก่อนส่งได้'),
-   ex.map(t=>h('button',{type:'button',onclick:()=>{const x=$('text');x.value=t;grow();x.focus()}},t))));return}
+   ex.map(t=>h('button',{type:'button',onclick:()=>{const x=$('text');x.value=L(t);grow();x.focus()}},t))));return}
  l.replaceChildren(...ms.map(msgEl));l.scrollTop=l.scrollHeight}
 function redrawLast(){
  const l=$('log'),stick=l.scrollHeight-l.scrollTop-l.clientHeight<90,m=S.chat.msgs.at(-1);
  l.lastElementChild?.replaceWith(msgEl(m));if(stick)l.scrollTop=l.scrollHeight}
-function draw(){drawTop();drawRooms();if(!S.chat.msgs.length)drawLog();$('go').textContent=ctrl?'หยุด':'ส่ง'}
+function draw(){drawTop();drawRooms();if(!S.chat.msgs.length)drawLog();$('go').textContent=L(ctrl?'หยุด':'ส่ง')}
 function newChat(){if(ctrl)return;S.chat={id:'chat-'+uid(),msgs:[]};S.team='sec';S.pick='';drawLog();draw()}
 const grow=()=>{const t=$('text');t.style.height='48px';t.style.height=Math.min(t.scrollHeight+3,180)+'px'};
 $('text').addEventListener('input',grow);
@@ -256,7 +374,7 @@ const talk=()=>{const ms=S.chat.msgs.filter(m=>m.text&&!m.err).slice(-14);
 const notes=ts=>ts.map(t=>noteOf(t.id)&&`- ${t.name}: ${noteOf(t.id)}`).filter(Boolean).join('\n');
 function routePrompt(ts){
  const list=ts.map(t=>`${t.name}:\n`+t.roles.map(r=>`  - ${r.id} = ${r.name}: ${r.job.slice(0,160)}`).join('\n')).join('\n');
- return `${BASE}\n\nคุณคือ "เลขา" หน้าที่คืออ่านงานล่าสุดของหัวหน้า แล้วเลือกคนทำ ห้ามทำงานนั้นเอง\nคนที่เลือกได้:\n${list}\n${notes(ts)?'\nสิ่งที่หัวหน้าบอกไว้:\n'+notes(ts)+'\n':''}
+ return `${BASE()}\n\nคุณคือ "เลขา" หน้าที่คืออ่านงานล่าสุดของหัวหน้า แล้วเลือกคนทำ ห้ามทำงานนั้นเอง\nคนที่เลือกได้:\n${list}\n${notes(ts)?'\nสิ่งที่หัวหน้าบอกไว้:\n'+notes(ts)+'\n':''}
 วิธีตัดสินใจ:
 - งานชัดแล้ว: ส่งงานเลย ไม่ต้องถาม
 - งานไม่ชัดจนอาจทำผิดทาง: ถามกลับ 1 คำถามสั้น ๆ พร้อมคำตอบที่แนะนำ
@@ -273,7 +391,7 @@ ${talk()}
 ตอบเป็น JSON อย่างเดียว แบบใดแบบหนึ่ง:
 {"type":"assign","say":"บอกหัวหน้าสั้น ๆ 1 ประโยคว่าส่งให้ใคร","jobs":[{"role":"รหัส","brief":"สั่งงานคนนี้ให้ชัด 1-2 ประโยค"}]}
 {"type":"reply","say":"คำถามหรือคำตอบของเลขา"}`}
-function workPrompt(t,r,brief){return `${BASE}\n\nคุณคือ "${r.name}" ใน${t.name}\nหน้าที่: ${r.job}\n${noteOf(t.id)?`หัวหน้าบอกทีมนี้ไว้ว่า: ${noteOf(t.id)}\n`:''}
+function workPrompt(t,r,brief){return `${BASE()}\n\nคุณคือ "${r.name}" ใน${t.name}\nหน้าที่: ${r.job}\n${noteOf(t.id)?`หัวหน้าบอกทีมนี้ไว้ว่า: ${noteOf(t.id)}\n`:''}
 บทสนทนาในออฟฟิศ:
 ${talk()}
 
@@ -296,7 +414,7 @@ async function run(text){
   else{
    const a=await sample.json(routePrompt(ts),{signal:c.signal,cache:false,modelTier:'default'});
    jobs=a?.type==='assign'&&Array.isArray(a.jobs)?a.jobs.filter(j=>all.some(r=>r.id===j?.role)).slice(0,3):[];
-   wait.text=String(a?.say||(jobs.length?'ส่งงานให้แล้วครับ':'ขอรายละเอียดเพิ่มอีกนิดครับ'));wait.done=true;redrawLast()}
+   wait.text=String(a?.say||L(jobs.length?'ส่งงานให้แล้วครับ':'ขอรายละเอียดเพิ่มอีกนิดครับ'));wait.done=true;redrawLast()}
   for(const j of jobs){
    const r=role(j.role),t=teamOf(j.role),prompt=workPrompt(t,r,j.brief&&String(j.brief));
    const m=cur=say({who:r.id,name:r.name,text:''});setWork(r,roomOf(t.id));
@@ -309,7 +427,7 @@ async function run(text){
  }catch(e){
   if(cur){const stop=c.signal.aborted||e?.code==='stop';
    cur.text=e?.text||cur.text;cur.done=true;
-   if(stop){cur.cut='หยุดแล้ว';if(!cur.text)cur.text='หยุดงานแล้วครับ'}
+   if(stop){cur.cut='หยุดแล้ว';if(!cur.text)cur.text=L('หยุดงานแล้วครับ')}
    else{const why={not_granted:'เว็บยังไม่ได้รับอนุญาตให้ใช้ Claude กดลองอีกครั้ง แล้วกดอนุญาต',rate_limited:'ตอนนี้ใช้โควตา Claude เต็มแล้ว รอสักพักแล้วลองใหม่',offline:'ต่อกับ Claude ไม่ได้ ให้เปิดเว็บนี้ในแอป Claude หรือ claude.ai ที่ล็อกอินแล้ว'}[e?.code]||'งานนี้ทำไม่สำเร็จ ลองอีกครั้งได้ครับ';
     if(cur.text){cur.cut='งานหยุดกลางทาง';redrawLast();cur=say({who:cur.who,name:cur.name,text:why,err:true,done:true})}else{cur.text=why;cur.err=true}}
    redrawLast()}
@@ -318,7 +436,7 @@ async function run(text){
 
 /* ---------- บันทึก (เห็นเฉพาะบัญชีของคุณ) ---------- */
 let db=null,base='',ready=false;const queue=new Map();
-const status=t=>$('saved').textContent=t;
+let said='';const status=t=>$('saved').textContent=L(said=t);
 async function put(x){items.set(x.id,x);
  if(!db){return false}
  const prev=queue.get(x.id)||Promise.resolve();
@@ -336,7 +454,7 @@ async function connect(){
  base='data/users/'+id;
  d.collection(base).onSnapshot(s=>{clearTimeout(slow);const mine=db?[]:[...items.values()];
   items.clear();for(const x of s.docs){const v=x.data();if(v?.id)items.set(v.id,v)}
-  db=d;ready=true;if($('saved').textContent==='กำลังโหลดงานเก่า…')status('');
+  db=d;ready=true;if(said==='กำลังโหลดงานเก่า…')status('');
   for(const v of mine)if(!items.has(v.id))put(v);
   draw()},()=>{clearTimeout(slow);ready=true;status('โหลดงานเก่าไม่ได้ ลองเปิดหน้าใหม่')})}
 
@@ -346,12 +464,12 @@ const show=(title,...k)=>{dlg.replaceChildren(h('h2',{id:'dt'},title),...k.flat(
 const close=()=>dlg.close();
 dlg.addEventListener('close',()=>form=null);
 dlg.addEventListener('click',e=>{if(e.target===dlg&&!form)close()});
-const sure=(b,f)=>{b.onclick=()=>{if(b.dataset.y)f();else{b.dataset.y=1;b.textContent='กดอีกครั้งเพื่อลบ';setTimeout(()=>{delete b.dataset.y;b.textContent='ลบ'},3000)}};return b};
+const sure=(b,f)=>{b.onclick=()=>{if(b.dataset.y)f();else{b.dataset.y=1;b.textContent=L('กดอีกครั้งเพื่อลบ');setTimeout(()=>{delete b.dataset.y;b.textContent=L('ลบ')},3000)}};return b};
 function openHistory(){
  const cs=kind('chat').sort((a,b)=>b.at-a.at),q=h('input',{id:'q',placeholder:'ค้นหางานเก่า','aria-label':'ค้นหางานเก่า'}),box=h('div',{style:'margin-top:12px'});
  const list=()=>{const k=q.value.trim().toLowerCase(),f=cs.filter(c=>items.has(c.id)&&(!k||c.msgs.some(m=>m.text.toLowerCase().includes(k))));
   box.replaceChildren(...f.map(c=>h('div',{className:'item'},
-   h('button',{type:'button',disabled:!!ctrl,onclick:()=>{S.chat={id:c.id,msgs:c.msgs.map(m=>({...m}))};S.team='sec';S.pick='';close();drawLog();draw()}},c.title,h('small',{},new Date(c.at).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))),
+   h('button',{type:'button',disabled:!!ctrl,onclick:()=>{S.chat={id:c.id,msgs:c.msgs.map(m=>({...m}))};S.team='sec';S.pick='';close();drawLog();draw()}},raw(c.title),h('small',{},new Date(c.at).toLocaleString(LANGS[lang][2],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))),
    sure(h('button',{type:'button',className:'danger'},'ลบ'),()=>{drop(c.id);if(S.chat.id===c.id&&!ctrl)newChat();list()}))));
   if(!f.length)box.append(h('p',{className:'note'},!ready?'กำลังโหลด…':k?'ไม่พบงานนี้':'ยังไม่มีงานเก่า เมื่อสั่งงานแล้วจะเก็บไว้ที่นี่'))};
  q.oninput=list;list();
@@ -366,25 +484,35 @@ function openTeam(id,saved){
  form=saved||{id:id||'',name:t?.name||'',roles:t&&!fixed?t.roles.map(r=>({...r})):[{id:'r-'+uid(),name:'',job:''}],note:id?noteOf(id):''};
  const F=form,bad=h('p',{className:'note',role:'alert',style:'color:var(--red)'}),rows=h('div');
  const field=(k,o,p,l)=>h('input',{value:o[k],placeholder:p,'aria-label':l,maxLength:k==='job'?600:40,oninput:e=>o[k]=e.target.value});
- const drawRows=()=>rows.replaceChildren(...F.roles.map((r,i)=>h('div',{className:'r'},field('name',r,'ชื่อตำแหน่ง เช่น คนทำบัญชี','ชื่อตำแหน่ง '+(i+1)),
+ const drawRows=()=>rows.replaceChildren(...F.roles.map((r,i)=>h('div',{className:'r'},field('name',r,'ชื่อตำแหน่ง เช่น คนทำบัญชี',L('ชื่อตำแหน่ง')+' '+(i+1)),
    h('button',{type:'button',disabled:F.roles.length<2,'aria-label':'เอาตำแหน่งนี้ออก',onclick:()=>{F.roles.splice(i,1);drawRows()}},'✕'),
-   field('job',r,'หน้าที่ เช่น จดรายรับรายจ่ายเป็นตาราง','หน้าที่ของตำแหน่ง '+(i+1)))),
+   field('job',r,'หน้าที่ เช่น จดรายรับรายจ่ายเป็นตาราง',L('หน้าที่ของตำแหน่ง')+' '+(i+1)))),
    F.roles.length<6&&h('button',{type:'button',onclick:()=>{F.roles.push({id:'r-'+uid(),name:'',job:''});drawRows()}},'+ เพิ่มตำแหน่ง'));
  const save=async()=>{
   const roles=F.roles.map(r=>({id:r.id,name:r.name.trim(),job:r.job.trim()})).filter(r=>r.name||r.job);
-  if(!fixed&&(!F.name.trim()||!roles.length||roles.some(r=>!r.name||!r.job))){bad.textContent='ใส่ชื่อทีม ชื่อตำแหน่ง และหน้าที่ให้ครบก่อนครับ';return}
-  if(!ready){bad.textContent='กำลังโหลดข้อมูลเดิม รอสักครู่แล้วกดอีกครั้ง';return}
+  if(!fixed&&(!F.name.trim()||!roles.length||roles.some(r=>!r.name||!r.job))){bad.textContent=L('ใส่ชื่อทีม ชื่อตำแหน่ง และหน้าที่ให้ครบก่อนครับ');return}
+  if(!ready){bad.textContent=L('กำลังโหลดข้อมูลเดิม รอสักครู่แล้วกดอีกครั้ง');return}
   const tid=F.id||'team-'+uid(),was=noteOf(tid),note=F.note.trim();
   if(!fixed){put({id:tid,kind:'team',name:F.name.trim(),roles,at:items.get(tid)?.at||Date.now()})}
   if(note!==was)put({id:'note-'+tid,kind:'note',team:tid,text:note});
   close();enter2(tid);status(db?'บันทึกทีมแล้ว':'ทีมนี้ใช้ได้จนกว่าจะปิดหน้า')};
  if(!fixed)drawRows();
- show(t?'ตั้งค่า'+(fixed?'':' ')+t.name:'เพิ่มทีมใหม่',
+ show(t?L('ตั้งค่า')+' '+L(t.name):'เพิ่มทีมใหม่',
   fixed?h('ul',{},t.roles.map(r=>h('li',{},r.name))):[h('label',{htmlFor:'tn'},'ชื่อทีม'),h('input',{id:'tn',value:F.name,maxLength:40,placeholder:'เช่น ทีมบัญชี',oninput:e=>F.name=e.target.value}),h('label',{},'ตำแหน่งในทีม'),rows],
   h('label',{htmlFor:'nt'},'บอกทีมนี้เพิ่ม (ไม่ใส่ก็ได้)'),
   h('textarea',{id:'nt',value:F.note,maxLength:2000,placeholder:t?.id==='clip'?'เช่น ทำคลิปชีวิตนักศึกษา ยาวไม่เกิน 1 นาที':t?.id==='lang'?'เช่น ใช้คำสุภาพสำหรับส่งอาจารย์':'เช่น ตอบเป็นภาษาไทยเสมอ',oninput:e=>F.note=e.target.value}),bad,
   h('div',{className:'row'},h('button',{type:'button',className:'main',onclick:save},'บันทึก'),h('button',{type:'button',onclick:close},'ยกเลิก'),
    t&&!fixed&&!ctrl&&sure(h('button',{type:'button',className:'danger'},'ลบ'),()=>{drop(t.id);if(items.has('note-'+t.id))drop('note-'+t.id);close();enter2('sec')})))}
+
+/* ---------- ปุ่มสลับภาษา ---------- */
+function setLang(v){
+ lang=v;try{localStorage.setItem('office-lang',v)}catch{}
+ document.documentElement.lang=v;
+ for(const e of document.querySelectorAll('[data-t]')){e.dataset.t||=e.textContent;e.textContent=L(e.dataset.t)}
+ $('text').placeholder=L('พิมพ์สั่งงานที่นี่');$('text').setAttribute('aria-label',L('พิมพ์สั่งงาน'));
+ $('saved').textContent=L(said);
+ $('langs').replaceChildren(...Object.entries(LANGS).map(([k,x])=>h('button',{type:'button',lang:k,'aria-pressed':String(k===v),onclick:()=>{setLang(k);drawLog();draw()}},raw(x[0]))));
+}
 
 /* ---------- เริ่ม ---------- */
 let started=false;
@@ -393,7 +521,7 @@ function start(d){if(started)return;started=true;
  if(d?.draft){$('text').value=d.draft;grow()}
  if(S.team!=='sec'&&!team(S.team))S.team='sec';
  if(!S.pick?.startsWith('r:'))S.pick='';
- drawLog();draw();if(d?.form)openTeam(d.form.id,d.form);connect()}
+ setLang(lang);drawLog();draw();if(d?.form)openTeam(d.form.id,d.form);connect()}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({S,draft:$('text').value,form}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
